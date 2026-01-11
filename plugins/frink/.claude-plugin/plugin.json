@@ -1,0 +1,11 @@
+{
+  "name": "frink",
+  "description": "Implementation of the Professor Frink technique for obsessive PRD interrogation. Finds spec gaps before Ralph runs overnight.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ben Fallon"
+  },
+  "repository": "https://github.com/benfallon/frink",
+  "license": "MIT",
+  "keywords": ["ralph-loop", "prd", "specs", "autonomous", "overnight"]
+}

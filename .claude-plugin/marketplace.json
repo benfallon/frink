@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "frink-plugin",
+  "owner": {
+    "name": "Ben Fallon"
+  },
+  "plugins": [
+    {
+      "name": "frink",
+      "source": "./plugins/frink",
+      "description": "Implementation of the Professor Frink technique for obsessive PRD interrogation. Finds spec gaps before Ralph runs overnight.",
+      "category": "productivity"
+    }
+  ]
+}
