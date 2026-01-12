@@ -8,7 +8,7 @@
     {
       "name": "frink",
       "source": "./plugins/frink",
-      "description": "Implementation of the Professor Frink technique for obsessive PRD interrogation. Finds spec gaps before Ralph runs overnight.",
+      "description": "Implementation of the Professor Frink technique for obsessive PRD interrogation. Finds spec gaps before autonomous execution.",
       "category": "productivity"
     }
   ]

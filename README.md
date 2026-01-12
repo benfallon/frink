@@ -9,7 +9,7 @@ Implementation of the Professor Frink technique for obsessive PRD interrogation 
 
 ## What is this?
 
-Before you let [Ralph Loop](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) run overnight, you need someone to ask all the detailed questions about your PRD.
+Before you let Ralph run overnight, you need someone to ask all the detailed questions about your PRD.
 
 That's Frink.
 
@@ -112,32 +112,11 @@ Frink says:    "Glavin! Define 'gracefully' or Ralph will guess."
 6. You answer each (or skip)
 7. Frink generates spec additions
 8. Exit Plan Mode -> apply the additions
-9. Run ralph-loop with your complete spec
+9. Run your autonomous agent with your complete spec
 10. Sleep
 ```
 
-**Example post-frink ralph-loop command (simple):**
-
-```bash
-/ralph-loop "Build everything per PRD.md. Output <promise>COMPLETE</promise> when done." --completion-promise "COMPLETE" --max-iterations 50
-```
-
-After Frink, your PRD should be self-sufficient. Ralph reads it, does what it says.
-
-**Or be explicit (for extra assurance):**
-
-```bash
-/ralph-loop "Build the image background remover per PRD.md.
-
-Success criteria:
-- All features from PRD.md implemented
-- Error handling per Error Handling section
-- UI matches UI Specifications section
-- All edge cases handled per Edge Cases section
-- Tests passing with >80% coverage
-
-Output <promise>COMPLETE</promise> when done." --completion-promise "COMPLETE" --max-iterations 50
-```
+After Frink, your PRD should be self-sufficient. The spec is explicit enough that any autonomous agent can execute without guessing.
 
 The key difference: Frink doesn't just list problems - he **interrogates you** until every ambiguity is resolved.
 
@@ -149,9 +128,20 @@ The technique is named after Professor Frink (the eccentric scientist from The S
 - **"With the X and the Y and the 'hey, hey, hey'..."** - over-explaining technical babble no one asked for
 - **Brilliant but socially inept** - exactly what you need interrogating specs before letting an AI run unsupervised
 
+## See Also
+
+For full autonomous execution (not just spec interrogation), check out [flow-next](https://github.com/gmickel/gmickel-claude-marketplace):
+
+- **Plan-first workflow** with task tracking in `.flow/`
+- **Ralph mode** with fresh context per iteration (prevents context pollution)
+- **Multi-model reviews** via RepoPrompt (two models catch what one misses)
+- **Re-anchoring** before every task (prevents drift)
+
+Frink focuses on one thing: making your spec bulletproof. Flow-next handles the full plan-to-ship workflow.
+
 ## Credits
 
-- [Ralph Loop plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) - The loop that keeps going
+- [flow-next](https://github.com/gmickel/gmickel-claude-marketplace) - Full autonomous workflow with Ralph mode
 - [Geoffrey Huntley](https://ghuntley.com/ralph/) - Origin of the Ralph technique
 - Matt Groening - The Simpsons
 

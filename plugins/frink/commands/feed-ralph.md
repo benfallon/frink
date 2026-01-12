@@ -1,5 +1,5 @@
 ---
-description: Implementation of the Professor Frink technique for obsessive PRD interrogation. Finds spec gaps before Ralph runs overnight.
+description: Implementation of the Professor Frink technique for obsessive PRD interrogation. Finds spec gaps before autonomous execution.
 argument-hint: [path-to-prd.md]
 ---
 
@@ -225,7 +225,7 @@ Which would you prefer?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-Generate specs in a structured format that works well as ralph-loop input:
+Generate specs in a structured format that works well for autonomous execution:
 
 ```markdown
 ## Error Handling
