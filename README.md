@@ -1,99 +1,114 @@
 # Frink Plugin
 
+> **DEPRECATED**: Use [flow-next:interview](https://github.com/gmickel/gmickel-claude-marketplace) instead. See [Why Deprecated](#why-deprecated) for the full story.
+
 Implementation of the Professor Frink technique for obsessive PRD interrogation in Claude Code.
 
+## Why Deprecated
+
+I built Frink to prepare specs for [Anthropic's official ralph-wiggum plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop). The idea: interrogate your PRD for gaps before letting Ralph run overnight.
+
+Then I discovered Anthropic's plugin doesn't actually follow [Geoffrey Huntley's original vision](https://ghuntley.com/ralph/):
+
+| Aspect | Geoff's Vision | Anthropic's Plugin |
+|--------|----------------|-------------------|
+| Session model | Fresh context per iteration | Single session, accumulating |
+| State storage | File I/O | In-memory transcript |
+| Loop mechanism | Dumb bash loop | Stop hook in same session |
+| Re-anchoring | Every iteration | None |
+
+Anthropic's version uses a stop hook that blocks exit and re-feeds the prompt in the SAME session. Transcript grows. Context fills up. Failed attempts pollute future iterations. No re-anchoring means drift is inevitable.
+
+[Gordon Mickel's flow-next](https://github.com/gmickel/gmickel-claude-marketplace) actually implements the original vision correctly:
+- Fresh context per iteration (external bash loop, new `claude -p` each time)
+- File I/O as state (`.flow/` directory)
+- Re-anchors EVERY task (re-reads epic spec, task spec, git state)
+- Multi-model reviews via RepoPrompt
+- Auto-blocks stuck tasks after N failures
+
+**flow-next:interview** does everything Frink does (spec interrogation) plus integrates with a proper autonomous workflow. There's no reason to maintain Frink separately.
+
+## Migration
+
+Replace:
+```bash
+/frink:feed-ralph
 ```
-/frink:feed-ralph   ->  "Feed Ralph a properly specified spec"
-/frink:glavin       ->  (alias - Frink's catchphrase)
+
+With:
+```bash
+# Install flow-next
+/plugin marketplace add https://github.com/gmickel/gmickel-claude-marketplace
+/plugin install flow-next
+
+# Use the interview command
+/flow-next:interview "your feature description"
+# or point to a spec file
+/flow-next:interview specs/my-feature.md
 ```
 
-## What is this?
+---
 
-Before you let Ralph run overnight, you need someone to ask all the detailed questions about your PRD.
+## Historical Documentation
 
-That's Frink.
+*The following is preserved for reference.*
 
-This technique is inspired by Professor Frink (the eccentric scientist from The Simpsons), embodying the philosophy of obsessive specification before execution.
+### What Frink Did
 
-**Have a PRD?** Frink interrogates it for gaps.
-**No PRD yet?** Frink interrogates YOU to create one.
+Before letting Ralph run overnight, Frink asked all the detailed questions about your PRD:
 
-Either way, Frink finds:
 - Missing error states ("What happens when rembg fails?")
-- Vague values ("'Reasonably sized' is not a specification")  
+- Vague values ("'Reasonably sized' is not a specification")
 - Edge cases ("User drops a .gif? File is 500MB? Disk full?")
 - Undefined behavior ("5 images - sequential or parallel?")
 - Dependency gaps ("What if Homebrew isn't installed?")
 
 Every ambiguity Ralph encounters overnight becomes a guess. Guesses become bugs. Bugs become wasted overnight runs.
 
-Frink eliminates the guesses.
-
-## How It Works
-
-Frink runs in three phases:
+### The Three Phases
 
 **Phase 1: Assessment** - Scans your PRD for all gaps and ambiguities
 
-**Phase 2: Interrogation** - Asks you questions ONE AT A TIME until every gap is filled:
+**Phase 2: Interrogation** - Asks questions ONE AT A TIME until every gap is filled:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│ GLAVIN #1 of 7: Error states undefined                          │
-├─────────────────────────────────────────────────────────────────┤
-│ Context:                                                        │
-│ When rembg fails, Ralph will either crash silently, show a      │
-│ Python traceback, or invent an error message.                   │
-│                                                                 │
-│ Question:                                                       │
-│ What should the user see when rembg fails to process an image?  │
-│                                                                 │
-│ Example answer format:                                          │
-│ "Show: 'Processing failed. Try a different image.'"             │
-└─────────────────────────────────────────────────────────────────┘
++---------------------------------------------------------------------+
+| GLAVIN #1 of 7: Error states undefined                              |
++---------------------------------------------------------------------+
+| Context:                                                            |
+| When rembg fails, Ralph will either crash silently, show a          |
+| Python traceback, or invent an error message.                       |
+|                                                                     |
+| Question:                                                           |
+| What should the user see when rembg fails to process an image?      |
+|                                                                     |
+| Example answer format:                                              |
+| "Show: 'Processing failed. Try a different image.'"                 |
++---------------------------------------------------------------------+
 ```
 
-**Phase 3: Spec Generation** - Compiles your answers into structured additions for your PRD
+**Phase 3: Spec Generation** - Compiles answers into structured additions for your PRD
 
-## Installation
+### The 18 Gap Categories
 
-```bash
-# Add the marketplace, then install
-/plugin marketplace add benfallon/frink
-/plugin install frink@frink-plugin
-```
+Frink checked these categories with priority ratings:
 
-Or clone locally:
+| Priority | Categories |
+|----------|------------|
+| HIGH | Error States, Vague Values, Edge Cases, API/Integration Specs, Data Formats |
+| MEDIUM | Dependency Tree, Batch/Async Behavior, UI Specifications, Validation Rules, Configuration, Platform/Environment |
+| LOW-MEDIUM | Test Criteria, Logging/Observability |
+| VARIES | Security, State Management, Performance Requirements, Migration/Compatibility, Internationalization |
 
-```bash
-git clone https://github.com/benfallon/frink.git ~/.claude/plugins/frink
-```
+These categories could be contributed to flow-next:interview if there's interest.
 
-## Usage
+### Why "Frink"?
 
-```bash
-# Frink auto-detects PRD.md, SPEC.md, or docs in your project
-# No PRD yet? He'll interview you to create one
-/frink:feed-ralph
+Named after Professor Frink (the eccentric scientist from The Simpsons), embodying obsessive specification before execution:
 
-# Or point to a specific file
-/frink:feed-ralph path/to/my-spec.md
-```
-
-Frink looks for spec files in this order:
-1. PRD.md, SPEC.md, README.md in project root
-2. Markdown files in /docs or /specs directories
-3. If nothing found, asks you what you're building
-
-**Pro tip:** Enter Plan Mode first (Shift+Tab until you see "⏸ plan mode on") so Frink can analyze without modifying anything. Then exit Plan Mode when you're ready to generate spec additions.
-
-## The Philosophy
-
-Ralph Wiggum works because he's relentlessly literal. He does exactly what you tell him.
-
-The failure mode isn't Ralph - it's your spec.
-
-Frink exists *before* execution, not during. He's the obsessive gate that forces implicit assumptions into explicit language.
+- **"Glavin!"** - his exclamation when something unexpected happens
+- **"With the X and the Y and the 'hey, hey, hey'..."** - over-explaining technical babble
+- **Brilliant but socially inept** - exactly what you need interrogating specs
 
 ```
 You write:     "Handle errors gracefully"
@@ -101,66 +116,11 @@ Ralph:         *eats paste*
 Frink says:    "Glavin! Define 'gracefully' or Ralph will guess."
 ```
 
-## The Workflow
-
-```
-1. Write your PRD (or let Frink help you create one)
-2. Enter Plan Mode (Shift+Tab until you see "⏸ plan mode on")
-3. /frink:feed-ralph
-4. Frink assesses -> lists all Glavins
-5. Frink asks you questions ONE BY ONE
-6. You answer each (or skip)
-7. Frink generates spec additions
-8. Exit Plan Mode -> apply the additions
-9. Run your autonomous agent with your complete spec
-10. Sleep
-```
-
-After Frink, your PRD should be self-sufficient. The spec is explicit enough that any autonomous agent can execute without guessing.
-
-The key difference: Frink doesn't just list problems - he **interrogates you** until every ambiguity is resolved.
-
-## Why "Frink"?
-
-The technique is named after Professor Frink (the eccentric scientist from The Simpsons), embodying the philosophy of obsessive specification before execution. Known for:
-
-- **"Glavin!"** - his exclamation when something unexpected happens
-- **"With the X and the Y and the 'hey, hey, hey'..."** - over-explaining technical babble no one asked for
-- **Brilliant but socially inept** - exactly what you need interrogating specs before letting an AI run unsupervised
-
-## See Also
-
-For full autonomous execution (not just spec interrogation), check out [flow-next](https://github.com/gmickel/gmickel-claude-marketplace):
-
-- **Plan-first workflow** with task tracking in `.flow/`
-- **Ralph mode** with fresh context per iteration (prevents context pollution)
-- **Multi-model reviews** via RepoPrompt (two models catch what one misses)
-- **Re-anchoring** before every task (prevents drift)
-
-Frink focuses on one thing: making your spec bulletproof. Flow-next handles the full plan-to-ship workflow.
-
 ## Credits
 
-- [flow-next](https://github.com/gmickel/gmickel-claude-marketplace) - Full autonomous workflow with Ralph mode
+- [flow-next](https://github.com/gmickel/gmickel-claude-marketplace) - The correct implementation
 - [Geoffrey Huntley](https://ghuntley.com/ralph/) - Origin of the Ralph technique
 - Matt Groening - The Simpsons
-
-## File Structure
-
-```
-frink/                          # Marketplace root
-├── .claude-plugin/
-│   └── marketplace.json        # Points to ./plugins/frink
-├── plugins/
-│   └── frink/
-│       ├── .claude-plugin/
-│       │   └── plugin.json
-│       └── commands/
-│           ├── feed-ralph.md
-│           └── glavin.md
-├── README.md
-└── LICENSE
-```
 
 ## License
 
